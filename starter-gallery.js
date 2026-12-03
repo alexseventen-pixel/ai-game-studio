@@ -20,12 +20,12 @@ const STARTER_IMAGES=[
   {id:'arena-ruins-gold',role:'arena',file:'arena_ruins_gold.jpg',title:'Dark stone ruins, gold light'},
   {id:'arena-foundry-gold',role:'arena',file:'arena_foundry_gold.jpg',title:'Steampunk foundry, gold light'}
 ];
-// Which URL field shows which roles. "badge" is the small label on the thumbnail.
+// Which URL field shows which roles.
 const STARTER_SLOTS={
-  heroImage:{roles:['legendary'],badge:'1 HERO'},
-  bossNormal:{roles:['boss_base'],badge:'2 BOSS'},
-  bossPhase2:{roles:['boss_phase2'],badge:'3 PHASE 2'},
-  arenaImage:{roles:['arena'],badge:'4 ARENA'}
+  heroImage:{roles:['legendary']},
+  bossNormal:{roles:['boss_base']},
+  bossPhase2:{roles:['boss_phase2']},
+  arenaImage:{roles:['arena']}
 };
 function starterURL(item){return STARTER_SITE_URL+STARTER_DIR+item.file}
 function starterGalleryHTML(fieldKey,currentValue){
@@ -35,7 +35,7 @@ function starterGalleryHTML(fieldKey,currentValue){
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   return `<div class="starter" data-starter-field="${esc(fieldKey)}"><p class="starter-label">No picture yet? Use a starter picture. Press Use and it goes in the box above.</p><div class="starter-list">${items.map(i=>{
     const src=STARTER_DIR+i.file,url=starterURL(i);
-    return `<figure class="starter-item"><div class="starter-thumbwrap" tabindex="0"><img class="starter-thumb" src="${esc(src)}" alt="${esc(i.title)}" loading="lazy" width="148" height="81"><span class="starter-badge">${esc(slot.badge)}</span><img class="starter-big" src="${esc(src)}" alt="" loading="lazy" aria-hidden="true"></div><figcaption>${esc(i.title)}</figcaption><button type="button" class="starter-use" data-starter-use="${esc(i.id)}" data-field="${esc(fieldKey)}" data-url="${esc(url)}">Use</button></figure>`;
+    return `<figure class="starter-item"><div class="starter-thumbwrap"><img class="starter-thumb" src="${esc(src)}" alt="${esc(i.title)}" loading="lazy" width="72" height="40"><img class="starter-big" src="${esc(src)}" alt="" loading="lazy" aria-hidden="true"></div><figcaption>${esc(i.title)}</figcaption><button type="button" class="starter-use" data-starter-use="${esc(i.id)}" data-field="${esc(fieldKey)}" data-url="${esc(url)}">Use</button></figure>`;
   }).join('')}</div></div>`;
 }
 // Marks the Use button "Used" when the field holds that picture's address.
