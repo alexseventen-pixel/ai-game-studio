@@ -26,7 +26,7 @@ function imageLinkWarning(){return ''}
 function linkAdvice(){return null}
 function livePreview(){}
 
-const IMAGE_RULES=`\n\n[IMAGES - LINKS MAY LOOK MESSY]\nStudents may paste any of these for each image slot:\n1) a direct file link such as https://i.ibb.co/.../file.png\n2) an ImgBB viewer page such as https://ibb.co/xxxxx\n3) raw HTML embed / BBCode that contains an image URL\n\nYou MUST:\n- If they pasted HTML or embed code, extract the real image URL (prefer https://i.ibb.co/... or https://i.postimg.cc/... found inside the HTML).\n- Prefer direct image URLs that start with https://i.ibb.co/ for every <img src> and CSS background-image. Do NOT use https://ibb.co/... viewer page URLs as image sources (they are HTML pages and will not load).\n- If only an ibb.co viewer page was given and you cannot resolve a direct i.ibb.co URL, show an "Image failed to load" placeholder in that slot and KEEP BUILDING. Do not refuse the build.\n- Use the student images only. Never invent, redraw, or replace the character art.\n- Keep natural proportions (object-fit: contain or cover as fits the layout). Never stretch faces.\n- If an image fails to load, show a clear "Image failed to load" placeholder in that slot and KEEP BUILDING the rest of the page. Do not stop, error out, or leave the page unfinished.\n`;
+const IMAGE_RULES=`\n\n[IMAGES - LINKS MAY LOOK MESSY]\nStudents may paste any of these for each image slot:\n1) a direct file link such as https://i.ibb.co/.../file.png\n2) an ImgBB viewer page such as https://ibb.co/xxxxx\n3) raw HTML embed / BBCode that contains an image URL\n4) a direct link on any website that ends in .jpg, .jpeg, .png or .webp (use it exactly as given)\n\nYou MUST:\n- If they pasted HTML or embed code, extract the real image URL (prefer https://i.ibb.co/... or https://i.postimg.cc/... found inside the HTML).\n- Prefer direct image URLs that start with https://i.ibb.co/ for every <img src> and CSS background-image. Do NOT use https://ibb.co/... viewer page URLs as image sources (they are HTML pages and will not load).\n- If only an ibb.co viewer page was given and you cannot resolve a direct i.ibb.co URL, show an "Image failed to load" placeholder in that slot and KEEP BUILDING. Do not refuse the build.\n- Use the student images only. Never invent, redraw, or replace the character art.\n- Keep natural proportions (object-fit: contain or cover as fits the layout). Never stretch faces.\n- If an image fails to load, show a clear "Image failed to load" placeholder in that slot and KEEP BUILDING the rest of the page. Do not stop, error out, or leave the page unfinished.\n`;
 
 const LINK_RULES=`\n\n[LINKS - QWEN DEPLOY RUNS IN AN IFRAME]\nQwen public deploy pages open inside a Qwen iframe. Popups and target="_blank" often fail.\nYou MUST:\n- Make every PLAY GAME, MEET THE HERO, MEET THE BOSS, and WATCH TRAILER control a plain <a href="URL" target="_top"> link. No buttons that only look like links.\n- Do NOT use window.open, location.assign via JS, or any click/touch handlers on those links.\n- Decorative layers (overlays, particles, aura, gradients) must use pointer-events: none so they never sit on top of clickable links.\n- Disabled Coming soon controls stay non-links (div/span), never broken anchors.\n`;
 const ENHANCE_RULES=`\n[ART ENHANCEMENT - ALLOWED]\nThe uploaded image is the centerpiece and must stay fully visible and recognizable; never replace it. You MAY enhance around and over it with CSS/SVG/canvas effects: animated frame, glowing aura, element-themed particles, a background scene in the same art style, light rays and sparks.\n`;
@@ -64,6 +64,51 @@ function toolLaunch(tool){
   if(tool==='image')return `<div class="launch"><a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">Open Gemini</a><span class="sub launch-note">Or paste into another image tool</span></div>`;
   if(tool==='web')return `<div class="launch"><a href="https://chat.qwen.ai" target="_blank" rel="noopener noreferrer">Open Qwen</a><span class="sub launch-note">${QWEN_NOTE}</span></div>`;
   return `<div class="launch"><a href="https://chat.qwen.ai" target="_blank" rel="noopener noreferrer">Open Qwen</a><span class="sub launch-note">Regular chat (text only)</span></div>`;
+}
+
+// ---- Per-prompt tool instructions ("Use: <Tool>" block under each prompt) ----
+const TOOLS={
+  gemini:{name:'Gemini',url:'https://gemini.google.com'},
+  qwenweb:{name:'Qwen Web Dev',url:'https://chat.qwen.ai',label:'Open Qwen'},
+  qwenchat:{name:'Qwen chat',url:'https://chat.qwen.ai',label:'Open Qwen'},
+  vidu:{name:'Vidu',url:'https://www.vidu.com'},
+  canva:{name:'Canva',url:'https://www.canva.com'},
+  chatgpt:{name:'ChatGPT',url:'https://chatgpt.com'}
+};
+const HT_COPY='Click Copy prompt above.';
+const HT_NEW_GEMINI=['Click Open Gemini. Start a NEW chat.','Paste the prompt in the box and press Enter.','Wait for the picture. Click it and download it.'];
+const HT_SAME_GEMINI=['Go back to the SAME Gemini chat as before.','Paste the prompt and press Enter.','Download the new picture.'];
+const HT_QWEN_WEB=['Click Open Qwen and sign in. It is free.','Under the chat box, click Web Dev and turn on Thinking.','Paste the prompt and press Enter. Wait for the page to appear.','Click Deploy, choose Public, and copy the link.'];
+const HT_QWEN_SAME=['Go back to the SAME Qwen chat where you built your page.','Paste the prompt and press Enter.','Check the new version in the Preview.'];
+const HT_QWEN_TEXT=['Click Open Qwen. Use the normal chat. Do not turn on Web Dev.','Paste the prompt and press Enter.'];
+const HOWTO={
+  hero1:{tool:'gemini',steps:HT_NEW_GEMINI,example:'A good result: one hero, full body, in the middle, on a plain background. No text on the picture.'},
+  hero2:{tool:'gemini',steps:HT_SAME_GEMINI,example:'A good result: the same hero as before, now with a purple glow and stronger armor.'},
+  hero3:{tool:'gemini',steps:HT_SAME_GEMINI,example:'A good result: the same hero again, now in golden armor with bright sparks and light.'},
+  card:{tool:'qwenweb',steps:HT_QWEN_WEB,example:'A good result: a hero card with three buttons (Common, Epic, Legendary) that change the picture.'},
+  boss1:{tool:'gemini',steps:HT_NEW_GEMINI,example:'A good result: one big boss, full body, in the middle, on a plain background. No text.'},
+  boss2:{tool:'gemini',steps:HT_SAME_GEMINI,example:'A good result: the same boss, but bigger, with cracked armor and a bright glow.'},
+  boss3:{tool:'gemini',steps:HT_SAME_GEMINI,example:'A good result: the same boss with ONE bright glowing weak spot.'},
+  animate:{tool:'vidu',steps:['Click Open Vidu and sign in.','Choose Image to Video. Add your base boss as the first frame and your Phase 2 boss as the last frame.','Paste the prompt in the text box and click Create.','When it is ready, download the video (.mp4).'],example:'A good result: a 5 second video where the boss powers up and glows. It stays the same character.'},
+  loreA:{tool:'qwenchat',steps:[...HT_QWEN_TEXT,'Copy the answer and paste it in the Lore passport box above.'],example:'A good result: four short parts called Origin, Powers, Weak spot and Entrance line.'},
+  loreB:{tool:'qwenweb',steps:HT_QWEN_WEB,example:'A good result: a dark screen where the boss name flies in, then a red health bar, then the boss picture and the lore.'},
+  poster:{tool:'gemini',steps:['Click Open Gemini. Start a NEW chat.','Click + and upload your hero picture and your boss picture.','Paste the prompt and press Enter.','Download the poster.'],example:'A good result: your hero on the left, your boss on the right and a big VS in the middle.'},
+  arena:{tool:'gemini',steps:HT_NEW_GEMINI,example:'A good result: a wide empty arena with free space on the left and on the right. No characters and no text.'},
+  build:{tool:'qwenweb',steps:[...HT_QWEN_WEB,'Press PLAY in the Preview to test your game.'],example:'A good result: a start screen with PLAY, then your hero on the left, your boss on the right and four buttons.'},
+  fix:{tool:'qwenweb',steps:['Write your problem and the expected result in the boxes above. Skip this if everything works.',HT_COPY,...HT_QWEN_SAME],example:'Example problem: "SUPER can be used every turn." Expected result: "SUPER waits for 3 turns."'},
+  balance:{tool:'qwenweb',steps:['Choose a balance change in the menu above. Skip this if the fight feels fine.',HT_COPY,...HT_QWEN_SAME],example:'Example: choose "Too easy" and the boss gets more health and hits harder in Phase 2.'},
+  release:{tool:'qwenchat',steps:[...HT_QWEN_TEXT,'Copy the whole answer. You will paste it in step 3.'],example:'A good result: a short tagline, a 2 sentence description, three features and a call to action ending in PLAY.'},
+  cover:{tool:'gemini',steps:['Click Open Gemini. Start a NEW chat.','Click + and upload your hero picture and your boss picture.','Paste the prompt and press Enter.','Download the cover.'],example:'A good result: hero on the left, boss on the right, bright light in the middle and empty dark space at the top.'},
+  trailer:{tool:'vidu',steps:['Click Open Vidu and sign in.','Choose Image to Video and upload your cover picture.','Paste the prompt in the text box and click Create.','When it is ready, download the video (.mp4).'],example:'A good result: a 5 second teaser where hero and boss power up and meet in a bright flash.'},
+  releasePage:{tool:'qwenweb',steps:HT_QWEN_WEB,example:'A good result: a page with your cover at the top, a big PLAY GAME button and links to your hero and boss.'},
+  pitch:{tool:'canva',steps:['Click Open Canva and sign in.','Choose Magic Design (AI presentation) and upload your screenshots.','Paste the prompt and press Enter.','Practice your 60 seconds.'],example:'A good result: 5 or 6 slides with your screenshots and only a few big words on each slide.'},
+  gif:{tool:'chatgpt',steps:['Click Copy GIF prompt above.','Click Open ChatGPT and sign in. It is free.','Click + and upload your hero picture.','Paste the prompt and press Enter.','Download the GIF.'],example:'A good result: your hero does a short victory pose again and again. The look does not change.'}
+};
+function howtoHTML(key){
+  const h=HOWTO[key];if(!h)return '';
+  const t=TOOLS[h.tool];if(!t)return '';
+  const steps=h.steps.some(s=>/^Click Copy/.test(s))?h.steps:[HT_COPY,...h.steps];
+  return `<div class="howto" data-howto="${escapeGuide(key)}"><div class="howto-head"><strong>Use: ${escapeGuide(t.name)}</strong><a class="howto-open" href="${escapeGuide(t.url)}" target="_blank" rel="noopener noreferrer">${escapeGuide(t.label||'Open '+t.name)}</a></div><ol>${steps.map(s=>`<li>${escapeGuide(s)}</li>`).join('')}</ol><p class="howto-example">${escapeGuide(h.example)}</p></div>`;
 }
 
 document.addEventListener('click',e=>{

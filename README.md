@@ -69,3 +69,9 @@ Art style from Lesson 1 always syncs into Lessons 2-4. Bug hunting in Lesson 3 i
 The last step of Lesson 4 includes a private box: Send your work to Mr. Oleg. Students pick a class, a nickname (not a real full name) and files. Images are checked in the browser before upload. Files go to a private Supabase folder. Students can insert files only; they cannot list, open, change or delete them.
 
 Teachers review files at teacher.html after a magic-link sign-in, or in the Supabase dashboard under Storage > l4-submissions and Table Editor > submissions. Add the teacher.html URL to Supabase Authentication redirect URLs if the sign-in link does not return to this site.
+
+## Starter gallery, tool instructions and favicon
+
+- Lesson 3 step 3 shows starter pictures under the hero, boss and Phase 2 fields. Pictures live in `assets/starter/`. To add one, copy the file there (about 1024 px wide) and add one line to `STARTER_IMAGES` in `starter-gallery.js`. `STARTER_SLOTS` says which field shows which role.
+- Every copyable prompt has a "Use: <tool>" block (tool button, numbered steps, one example). The text is in `HOWTO` and `TOOLS` in `shared.js`. A prompt picks its block with a `how` key in `course.js` or `app.js`.
+- Favicon: `favicon.svg` (the green Hero Lab mark), `favicon-32.png`, `favicon.ico`, `apple-touch-icon.png`. Every HTML page links them.

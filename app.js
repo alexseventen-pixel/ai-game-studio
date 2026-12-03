@@ -129,10 +129,10 @@ ${data.bonus?`
 Deploy the finished page and give a PUBLIC link that opens on a phone without signing in.`}
 
 function multiPrompt(items,tool){
-  return items.map((it,i)=>`<div class="prompt"><div class="prompthead"><span>${esc(it.label)}</span><button class="copy" data-copy="${i}">Copy prompt</button></div><textarea id="promptText${i}" aria-label="${esc(it.label)}" readonly rows="8" spellcheck="false">${esc(it.text)}</textarea></div>`).join('')+toolLaunch(tool)
+  return items.map((it,i)=>`<div class="prompt"><div class="prompthead"><span>${esc(it.label)}</span><button class="copy" data-copy="${i}">Copy prompt</button></div><textarea id="promptText${i}" aria-label="${esc(it.label)}" readonly rows="8" spellcheck="false">${esc(it.text)}</textarea>${it.how?howtoHTML(it.how):''}</div>`).join('')+(items.every(it=>it.how)?'':toolLaunch(tool))
 }
-function singlePrompt(text,tool){
-  return `<div class="prompt"><div class="prompthead"><span>YOUR READY-TO-USE PROMPT</span><button id="copy" class="copy">Copy prompt</button></div><div id="issues" class="missing" role="status"></div><textarea id="promptText" aria-label="Generated prompt" readonly spellcheck="false"></textarea>${toolLaunch(tool)}</div>`
+function singlePrompt(text,tool,how){
+  return `<div class="prompt"><div class="prompthead"><span>YOUR READY-TO-USE PROMPT</span><button id="copy" class="copy">Copy prompt</button></div><div id="issues" class="missing" role="status"></div><textarea id="promptText" aria-label="Generated prompt" readonly spellcheck="false"></textarea>${how?howtoHTML(how):toolLaunch(tool)}</div>`
 }
 function updatePrompt(){
   if(step===1){
@@ -161,10 +161,10 @@ function render(){
     html=`<h2>Make your hero images</h2><p class="sub">Stay in ONE Gemini chat. Copy each prompt in order: Common, then Epic, then Legendary. Save all three images.</p>
     ${guideShots([{src:'guides/l1-gemini-common.webp',caption:'1. Common'},{src:'guides/l1-gemini-epic.webp',caption:'2. Epic'},{src:'guides/l1-gemini-legendary.webp',caption:'3. Legendary'},{src:'guides/l1-saved-files.webp',caption:'Save all three'}])}
     ${miss.length?`<p class="missing" role="status">Complete on step 1 before copying: ${miss.join(', ')}</p>`:''}
-    ${multiPrompt([{label:'PROMPT 1 - COMMON',text:promptCommon()},{label:'PROMPT 2 - EPIC (same chat)',text:promptEpic()},{label:'PROMPT 3 - LEGENDARY (same chat)',text:promptLegendary()}],'image')}
+    ${multiPrompt([{label:'PROMPT 1 - COMMON',how:'hero1',text:promptCommon()},{label:'PROMPT 2 - EPIC (same chat)',how:'hero2',text:promptEpic()},{label:'PROMPT 3 - LEGENDARY (same chat)',how:'hero3',text:promptLegendary()}],'image')}
     <label class="check"><input type="checkbox" data-key="saved1" ${data.saved1?'checked':''}>I saved my Common, Epic and Legendary images.</label>`;
   }
-  if(step===2)html=`<h2>Give your hero a home.</h2><p class="sub">Add your three image links and card details. Copy the prompt into Qwen to build the card page.</p>${UPLOAD_HELP}${guideShots([{src:'guides/l1-imgbb-upload.webp',caption:'ImgBB upload'},{src:'guides/l1-qwen-code.webp',caption:'Qwen Web Dev'},{src:'guides/l1-qwen-deploy.webp',caption:'Deploy public link'}])}<div class="grid">${['common','epic','legendary'].map(k=>`<div class="wide">${field(k,'url')}</div>`).join('')}${menu('description')}${['strength','health','speed'].map(k=>`<label class="field" for="${k}">${labels[k]} <output id="out-${k}">${data[k]||5}</output><input type="range" id="${k}" data-key="${k}" min="1" max="10" value="${data[k]||5}"></label>`).join('')}${field('slogan','text',true)}</div><label class="check"><input type="checkbox" data-key="bonus" ${data.bonus?'checked':''}>Add optional effects and a total POWER score.</label>${singlePrompt('', 'web')}<div class="note">After building: check all three rarity buttons on your phone, publish, then test the public link while signed out.</div>`;
+  if(step===2)html=`<h2>Give your hero a home.</h2><p class="sub">Add your three image links and card details. Copy the prompt into Qwen to build the card page.</p>${UPLOAD_HELP}${guideShots([{src:'guides/l1-imgbb-upload.webp',caption:'ImgBB upload'},{src:'guides/l1-qwen-code.webp',caption:'Qwen Web Dev'},{src:'guides/l1-qwen-deploy.webp',caption:'Deploy public link'}])}<div class="grid">${['common','epic','legendary'].map(k=>`<div class="wide">${field(k,'url')}</div>`).join('')}${menu('description')}${['strength','health','speed'].map(k=>`<label class="field" for="${k}">${labels[k]} <output id="out-${k}">${data[k]||5}</output><input type="range" id="${k}" data-key="${k}" min="1" max="10" value="${data[k]||5}"></label>`).join('')}${field('slogan','text',true)}</div><label class="check"><input type="checkbox" data-key="bonus" ${data.bonus?'checked':''}>Add optional effects and a total POWER score.</label>${singlePrompt('', 'web', 'card')}<div class="note">After building: check all three rarity buttons on your phone, publish, then test the public link while signed out.</div>`;
   $('content').innerHTML=html;
   $('back').disabled=step===0;
   $('next').textContent=step===2?'Export project ↓':'Continue →';
