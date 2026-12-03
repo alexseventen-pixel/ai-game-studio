@@ -16,7 +16,9 @@ const STARTER_IMAGES=[
   {id:'hero-epic-purple',role:'hero_epic',file:'hero_epic_purple.jpg',title:'Purple steampunk hero'},
   {id:'hero-base',role:'hero_base',file:'hero_base.jpg',title:'Basic steampunk hero'},
   {id:'boss-base',role:'boss_base',file:'boss_base.jpg',title:'Golden golem boss'},
-  {id:'boss-phase2',role:'boss_phase2',file:'boss_phase2.jpg',title:'Golem Phase 2 (cracked and glowing)'}
+  {id:'boss-phase2',role:'boss_phase2',file:'boss_phase2.jpg',title:'Golem Phase 2 (cracked and glowing)'},
+  {id:'arena-ruins-gold',role:'arena',file:'arena_ruins_gold.jpg',title:'Dark stone ruins, gold light'},
+  {id:'arena-foundry-gold',role:'arena',file:'arena_foundry_gold.jpg',title:'Steampunk foundry, gold light'}
 ];
 // Which URL field shows which roles. "badge" is the small label on the thumbnail.
 const STARTER_SLOTS={

@@ -86,8 +86,8 @@ const courses={
 {title:'Animate the transformation',desc:'Upload the base boss as the first frame and Phase 2 as the last frame in Vidu (Image to Video). Start rendering, then continue.',fields:[F('effect','Transformation effect','menu'),f('mood')],tool:'video',how:'animate',required:['effect','mood'],prompt:v=>`Animate a 5-second epic BOSS TRANSFORMATION between the two supplied frames. Frame 1 is the normal form; Frame 2 is the powered-up final form. The boss powers up and transforms: ${v('effect')}. Keep the SAME character throughout: same face, body and colors. Mood: ${v('mood')}. Focus on the transformation, without sudden camera changes. No text, logos, watermark or gore.`,checks:check('I started rendering the transformation video.')},
 {title:'Lore and boss intro',desc:'Generate short lore, paste it below, add image links, then build the intro page in Qwen.',fields:[F('lore','Lore passport','textarea'),asset('bossNormal','Base boss image URL'),asset('bossPhase2','Phase 2 image URL'),asset('bossIntro','Published boss intro URL (optional)',true)],tool:'web',required:['bossName','weakness','look','bossElement','power','weakSpot','bossPhase2','lore'],
  prompts:[
-  {label:'PROMPT A - WRITE LORE (text chat)',tool:'text',how:'loreA',text:v=>`You are a game lore writer. Write a short epic boss lore passport in English. Heroic fantasy, dramatic and engaging, without gore or horror.\nBoss: ${v('bossName')}\nBorn from the hero's weakness: ${v('weakness')}\nAppearance: ${v('look')}\nElement: ${v('bossElement')}\nPower: ${v('power')}\nEstablished weak spot: ${v('weakSpot')}\n\nOutput exactly four sections, each 1-2 sentences: 1. Origin. 2. Powers. 3. Weak spot - preserve the established weak spot. 4. Entrance line.`},
-  {label:'PROMPT B - BUILD INTRO PAGE (Qwen Web Dev)',tool:'web',how:'loreB',text:v=>`Build a single-page game BOSS INTRO screen (like the screen right before a boss fight) in HTML, CSS and JavaScript.\nMobile-first, responsive.\n\n[BOSS IMAGE]\nUse this image as the boss art (embed with <img src="URL">):\n${v('bossPhase2')}\nShow the boss large, centered and dramatic.${IMAGE_RULES}${ENHANCE_RULES}\n[INTRO SEQUENCE]\nOn load, play a short cinematic intro:\n1) a dark screen,\n2) the boss NAME flies in with a glow: "${v('bossName')}",\n3) a red BOSS HEALTH BAR fills up under the name,\n4) the boss image fades in with a colored ${v('bossColor')||'red'} glow.\n\n[LORE]\nBelow, show the lore passport text:\n${v('lore')}\n\n[STYLE]\nDark game background, red / orange danger glow, bold game typography, a cinematic feel. All on-page text in English. No watermark. ${SHORT_A11Y}\n\n[IMPORTANT]\nDeploy the page and give a PUBLIC link that opens on a phone without signing in. The Published boss intro URL field above is optional - paste the link later if you have it.`}
+  {label:'PROMPT A - WRITE LORE (text chat)',tool:'text',how:'loreA',required:['bossName','weakness','look','bossElement','power','weakSpot'],text:v=>`You are a game lore writer. Write a short epic boss lore passport in English. Heroic fantasy, dramatic and engaging, without gore or horror.\nBoss: ${v('bossName')}\nBorn from the hero's weakness: ${v('weakness')}\nAppearance: ${v('look')}\nElement: ${v('bossElement')}\nPower: ${v('power')}\nEstablished weak spot: ${v('weakSpot')}\n\nOutput exactly four sections, each 1-2 sentences: 1. Origin. 2. Powers. 3. Weak spot - preserve the established weak spot. 4. Entrance line.`},
+  {label:'PROMPT B - BUILD INTRO PAGE (Qwen Web Dev)',tool:'web',how:'loreB',required:['bossName','lore','bossPhase2'],text:v=>`Build a single-page game BOSS INTRO screen (like the screen right before a boss fight) in HTML, CSS and JavaScript.\nMobile-first, responsive.\n\n[BOSS IMAGE]\nUse this image as the boss art (embed with <img src="URL">):\n${v('bossPhase2')}\nShow the boss large, centered and dramatic.${IMAGE_RULES}${ENHANCE_RULES}\n[INTRO SEQUENCE]\nOn load, play a short cinematic intro:\n1) a dark screen,\n2) the boss NAME flies in with a glow: "${v('bossName')}",\n3) a red BOSS HEALTH BAR fills up under the name,\n4) the boss image fades in with a colored ${v('bossColor')||'red'} glow.\n\n[LORE]\nBelow, show the lore passport text:\n${v('lore')}\n\n[STYLE]\nDark game background, red / orange danger glow, bold game typography, a cinematic feel. All on-page text in English. No watermark. ${SHORT_A11Y}\n\n[IMPORTANT]\nDeploy the page and give a PUBLIC link that opens on a phone without signing in. The Published boss intro URL field above is optional - paste the link later if you have it.`}
  ],checks:check('The intro opens on my phone.','I saved the public intro link (optional).')},
 {title:'Bonus: Versus poster',desc:'Optional homework. Upload your hero and boss images as references.',fields:[F('heroLook','Short hero appearance')],tool:'image',how:'poster',required:['heroName','heroLook','bossName','look'],prompt:v=>`Use the uploaded images as exact character references. Create an epic VERSUS game battle poster split in two halves. LEFT: ${v('heroName')}, ${v('heroLook')}. RIGHT: ${v('bossName')}, ${v('look')}. A large glowing VS in the middle. Shared art style: ${v('style')}. Dark cinematic lighting, energy sparks, both characters facing each other. No watermark.`}
 ]},
@@ -174,21 +174,25 @@ function input(field){
 }
 const allFields=Object.values(courses).flatMap(c=>c.steps.flatMap(s=>[...(s.fields||[]),...(s.afterFields||[])]));
 const fieldMap=Object.fromEntries(allFields.map(f=>[f.key,f]));
-function issues(s){
+function issueKeys(s,p){
+  if(p&&Array.isArray(p.required))return p.required;
   const hasPrompt=!!(s.prompt||s.prompts);
-  const keys=[...new Set([...(s.required||[]),...(hasPrompt?(s.fields||[]).filter(f=>!f.optional).map(f=>f.key):[])])];
-  return keys.filter(k=>!v(k)).map(k=>`Complete: ${fieldMap[k]?.label||k}`);
+  return [...new Set([...(s.required||[]),...(hasPrompt?(s.fields||[]).filter(f=>!f.optional).map(f=>f.key):[])])];
+}
+function issues(s,p){
+  return issueKeys(s,p).filter(k=>!v(k)).map(k=>`Complete: ${fieldMap[k]?.label||k}`);
 }
 function fillPrompts(s){
   if(s.prompts){
-    const problems=issues(s);
     s.prompts.forEach((p,i)=>{
+      const problems=issues(s,p);
       const ta=$('promptText'+i); if(!ta)return;
       ta.value=p.text(v);
       const btn=document.querySelector(`[data-copy="${i}"]`);
       if(btn){btn.disabled=problems.length>0}
+      const issuesEl=$('issues'+i)||(i===0?$('issues'):null);
+      if(issuesEl)issuesEl.textContent=problems.join(' · ');
     });
-    const issuesEl=$('issues'); if(issuesEl)issuesEl.textContent=problems.join(' · ');
     return;
   }
   if(!s.prompt)return;
@@ -207,7 +211,7 @@ function launchesFor(s){
 }
 function promptHTML(s){
   if(s.prompts){
-    const blocks=s.prompts.map((p,i)=>`<div class="prompt"><div class="prompthead"><span>${escapeHTML(p.label)}</span><button class="copy" data-copy="${i}">Copy prompt</button></div>${i===0?'<p id="issues" class="missing" role="status"></p>':''}<textarea id="promptText${i}" aria-label="${escapeHTML(p.label)}" readonly rows="9" spellcheck="false"></textarea>${p.how?howtoHTML(p.how):''}</div>`).join('');
+    const blocks=s.prompts.map((p,i)=>`<div class="prompt"><div class="prompthead"><span>${escapeHTML(p.label)}</span><button class="copy" data-copy="${i}">Copy prompt</button></div><p id="issues${i}" class="missing" role="status"></p><textarea id="promptText${i}" aria-label="${escapeHTML(p.label)}" readonly rows="9" spellcheck="false"></textarea>${p.how?howtoHTML(p.how):''}</div>`).join('');
     return blocks+(s.prompts.every(p=>p.how)?'':launchesFor(s));
   }
   if(!s.prompt)return '';

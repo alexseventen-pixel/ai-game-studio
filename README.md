@@ -72,6 +72,6 @@ Teachers review files at teacher.html after a magic-link sign-in, or in the Supa
 
 ## Starter gallery, tool instructions and favicon
 
-- Lesson 3 step 3 shows starter pictures under the hero, boss and Phase 2 fields. Pictures live in `assets/starter/`. To add one, copy the file there (about 1024 px wide) and add one line to `STARTER_IMAGES` in `starter-gallery.js`. `STARTER_SLOTS` says which field shows which role.
+- Lesson 3 step 3 shows starter pictures under the hero, boss and Phase 2 fields. Pictures live in `assets/starter/`. To add one, copy the file there (about 1024 px wide) and add one line to `STARTER_IMAGES` in `starter-gallery.js`. Lesson 3 also has two starter arenas (`role: arena`) under the Arena image URL field. `STARTER_SLOTS` says which field shows which role.
 - Every copyable prompt has a "Use: <tool>" block (tool button, numbered steps, one example). The text is in `HOWTO` and `TOOLS` in `shared.js`. A prompt picks its block with a `how` key in `course.js` or `app.js`.
 - Favicon: `favicon.svg` (the green Hero Lab mark), `favicon-32.png`, `favicon.ico`, `apple-touch-icon.png`. Every HTML page links them.
