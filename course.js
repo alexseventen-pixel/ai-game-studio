@@ -240,7 +240,7 @@ function download(){let heroProject={};try{heroProject=JSON.parse(localStorage.g
 $('content').addEventListener('input',e=>{if(e.target.dataset.check){project.checks[e.target.dataset.check]=e.target.checked;persist();return}const k=e.target.dataset.key;if(!k)return;project.values[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(e.target.tagName==='SELECT'&&e.target.nextElementSibling)e.target.nextElementSibling.hidden=e.target.value!=='__custom';const row=e.target.closest('.field')?.querySelector('.example-row');if(row)row.hidden=!!String(e.target.value||'').trim();persist();update()});
 $('content').addEventListener('click',async e=>{
   const use=e.target.closest('[data-starter-use]');
-  if(use){const el=$(use.dataset.field);if(!el)return;el.value=use.dataset.url;el.dispatchEvent(new Event('input',{bubbles:true}));notify('Starter image added. You can copy your prompt now.');return}
+  if(use){const el=$(use.dataset.field);if(!el)return;el.value=use.dataset.url;el.dispatchEvent(new Event('input',{bubbles:true}));notify(use.dataset.starterKind==='page'?'Example page added. You can copy your prompt now.':'Starter image added. You can copy your prompt now.');return}
   const ex=e.target.closest('[data-example-use]');
   if(ex){const k=ex.dataset.exampleUse;const el=$(k);const text=TEXT_EXAMPLES[k];if(!el||!text)return;el.value=text;el.dispatchEvent(new Event('input',{bubbles:true}));notify('Example text added. You can copy your prompt now.');return}
   const btn=e.target.closest('[data-copy],#copy,#copyExtra');

@@ -185,7 +185,7 @@ $('content').addEventListener('input',e=>{const k=e.target.dataset.key;if(!k)ret
 $('content').addEventListener('change',e=>{if(IMAGE_KEYS.has(e.target.dataset.key)){const k=e.target.dataset.key;data[k]=cleanImageURL(data[k]);e.target.value=data[k];save();updatePrompt()}});
 $('content').addEventListener('click',async e=>{
   const use=e.target.closest('[data-starter-use]');
-  if(use){const el=$(use.dataset.field);if(!el)return;el.value=use.dataset.url;el.dispatchEvent(new Event('input',{bubbles:true}));toast('Starter image added. You can copy your prompt now.');return}
+  if(use){const el=$(use.dataset.field);if(!el)return;el.value=use.dataset.url;el.dispatchEvent(new Event('input',{bubbles:true}));toast(use.dataset.starterKind==='page'?'Example page added. You can copy your prompt now.':'Starter image added. You can copy your prompt now.');return}
   const btn=e.target.closest('[data-copy],#copy');
   if(!btn)return;
   if(btn.id==='copy'){updatePrompt();if(btn.disabled)return;await copyWithFeedback(btn,$('promptText'),toast);return}
