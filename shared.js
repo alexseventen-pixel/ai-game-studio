@@ -35,7 +35,7 @@ const ENHANCE_RULES=`\n[ART ENHANCEMENT - ALLOWED]\nThe uploaded image is the ce
 
 const SHORT_A11Y='Responsive, no horizontal overflow on phones, alt text on images.';
 
-const UPLOAD_HELP='<p class="upload-tip">Upload your photo to <a href="https://imgbb.com" target="_blank" rel="noopener noreferrer">imgbb</a> to get a URL.</p><p class="upload-tip">Tip: in imgbb choose Direct links and copy the link that starts with i.ibb.co.</p>';
+const UPLOAD_HELP='<p class="upload-tip">Upload your photo to <a href="https://imgbb.com" target="_blank" rel="noopener noreferrer">imgbb</a> to get a URL.</p><p class="upload-tip">Tip: in imgbb choose Direct links and copy the link that starts with i.ibb.co.</p><p class="upload-tip">Imgbb links are only for Qwen prompts. For Vidu, upload the image file itself, not an imgbb link.</p>';
 
 const QWEN_NOTE='Use Thinking + Web Dev mode';
 
@@ -62,7 +62,7 @@ async function copyWithFeedback(button,textarea,onMessage){
 
 function modeBadge(){return ''}
 function toolLaunch(tool){
-  if(tool==='video')return `<div class="launch"><a href="https://www.vidu.com" target="_blank" rel="noopener noreferrer">Open Vidu</a><span class="sub launch-note">Image to Video mode</span></div>`;
+  if(tool==='video')return `<div class="launch"><a href="https://www.vidu.com" target="_blank" rel="noopener noreferrer">Open Vidu</a><span class="sub launch-note">Image to Video. Upload the image file, not an imgbb link.</span></div>`;
   if(tool==='image')return `<div class="launch"><a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">Open Gemini</a><span class="sub launch-note">Or paste into another image tool</span></div>`;
   if(tool==='web')return `<div class="launch"><a href="https://chat.qwen.ai" target="_blank" rel="noopener noreferrer">Open Qwen</a><span class="sub launch-note">${QWEN_NOTE}</span></div>`;
   return `<div class="launch"><a href="https://chat.qwen.ai" target="_blank" rel="noopener noreferrer">Open Qwen</a><span class="sub launch-note">Regular chat (text only)</span></div>`;
@@ -92,7 +92,7 @@ const HOWTO={
   boss1:{tool:'gemini',steps:HT_NEW_GEMINI,example:'A good result: one big boss, full body, in the middle, on a plain background. No text.'},
   boss2:{tool:'gemini',steps:HT_SAME_GEMINI,example:'A good result: the same boss, but bigger, with cracked armor and a bright glow.'},
   boss3:{tool:'gemini',steps:HT_SAME_GEMINI,example:'A good result: the same boss with ONE bright glowing weak spot.'},
-  animate:{tool:'vidu',steps:['Click Open Vidu and sign in.','Choose Image to Video. Add your base boss as the first frame and your Phase 2 boss as the last frame.','Paste the prompt in the text box and click Create.','When it is ready, download the video (.mp4).'],example:'A good result: a 5 second video where the boss powers up and glows. It stays the same character.'},
+  animate:{tool:'vidu',lead:'Vidu needs 2 things: a reference image (upload the file) + the prompt.',steps:['Click Open Vidu and sign in. It is free to start.','Choose Image to Video.','Upload your pictures as files from your computer. Download them first if you need to. You can also right-click a ready example image and choose Save image. Do not paste an imgbb link into Vidu. Upload the base boss picture as the first frame, and the Phase 2 boss picture as the last frame.','Click Copy prompt above and paste it into the prompt box.','Click Create. When the video is ready, download it (.mp4).'],example:'A good result: a 5 second video where the boss powers up and glows. It stays the same character.'},
   loreA:{tool:'qwenchat',steps:[...HT_QWEN_TEXT,'Copy the answer and paste it in the Lore passport box above.'],example:'A good result: four short parts called Origin, Powers, Weak spot and Entrance line.'},
   loreB:{tool:'qwenweb',steps:HT_QWEN_WEB,example:'A good result: a dark screen where the boss name flies in, then a red health bar, then the boss picture and the lore.'},
   poster:{tool:'gemini',steps:['Click Open Gemini. Start a NEW chat.','Click + and upload your hero picture and your boss picture.','Paste the prompt and press Enter.','Download the poster.'],example:'A good result: your hero on the left, your boss on the right and a big VS in the middle.'},
@@ -102,7 +102,7 @@ const HOWTO={
   balance:{tool:'qwenweb',steps:['Choose a balance change in the menu above. Skip this if the fight feels fine.',HT_COPY,...HT_QWEN_SAME],example:'Example: choose "Too easy" and the boss gets more health and hits harder in Phase 2.'},
   release:{tool:'qwenchat',steps:[...HT_QWEN_TEXT,'Copy the whole answer. You will paste it in step 3.'],example:'A good result: a short tagline, a 2 sentence description, three features and a call to action ending in PLAY.'},
   cover:{tool:'gemini',steps:['Click Open Gemini. Start a NEW chat.','Click + and upload your hero picture and your boss picture.','Paste the prompt and press Enter.','Download the cover.'],example:'A good result: hero on the left, boss on the right, bright light in the middle and empty dark space at the top.'},
-  trailer:{tool:'vidu',steps:['Click Open Vidu and sign in.','Choose Image to Video and upload your cover picture.','Paste the prompt in the text box and click Create.','When it is ready, download the video (.mp4).'],example:'A good result: a 5 second teaser where hero and boss power up and meet in a bright flash.'},
+  trailer:{tool:'vidu',lead:'Vidu needs 2 things: a reference image (upload the file) + the prompt.',steps:['Click Open Vidu and sign in. It is free to start.','Choose Image to Video.','Upload your cover picture as the reference image: the image file from your computer. Download it first if you need to. You can also right-click a ready example cover and choose Save image. Do not paste an imgbb link into Vidu.','Click Copy prompt above and paste it into the prompt box.','Click Create. When the video is ready, download it (.mp4).'],example:'A good result: a 5 second teaser where hero and boss power up and meet in a bright flash.'},
   releasePage:{tool:'qwenweb',steps:HT_QWEN_WEB,example:'A good result: a page with your cover at the top, a big PLAY GAME button and links to your hero and boss.'},
   pitch:{tool:'canva',steps:['Click Open Canva and sign in.','Choose Magic Design (AI presentation) and upload your screenshots.','Paste the prompt and press Enter.','Practice your 60 seconds.'],example:'A good result: 5 or 6 slides with your screenshots and only a few big words on each slide.'},
   gif:{tool:'chatgpt',steps:['Click Copy GIF prompt above.','Click Open ChatGPT and sign in. It is free.','Click + and upload your hero picture.','Paste the prompt and press Enter.','Download the GIF.'],example:'A good result: your hero does a short victory pose again and again. The look does not change.'}
@@ -111,7 +111,7 @@ function howtoHTML(key){
   const h=HOWTO[key];if(!h)return '';
   const t=TOOLS[h.tool];if(!t)return '';
   const steps=h.steps.some(s=>/^Click Copy/.test(s))?h.steps:[HT_COPY,...h.steps];
-  return `<div class="howto" data-howto="${escapeGuide(key)}"><div class="howto-head"><strong>Use: ${escapeGuide(t.name)}</strong><a class="howto-open" href="${escapeGuide(t.url)}" target="_blank" rel="noopener noreferrer">${escapeGuide(t.label||'Open '+t.name)}</a></div><ol>${steps.map(s=>`<li>${escapeGuide(s)}</li>`).join('')}</ol><p class="howto-example">${escapeGuide(h.example)}</p>${h.tool==='qwenweb'&&h.steps.some(s=>/Deploy/.test(s))?`<div class="howto-fix"><strong>If Deploy does not work:</strong><ol>${HT_DEPLOY_FIX.map(s=>`<li>${escapeGuide(s)}</li>`).join('')}</ol></div>`:''}</div>`;
+  return `<div class="howto" data-howto="${escapeGuide(key)}"><div class="howto-head"><strong>Use: ${escapeGuide(t.name)}</strong><a class="howto-open" href="${escapeGuide(t.url)}" target="_blank" rel="noopener noreferrer">${escapeGuide(t.label||'Open '+t.name)}</a></div>${h.lead?`<p class="howto-lead"><strong>${escapeGuide(h.lead)}</strong></p>`:''}<ol>${steps.map(s=>`<li>${escapeGuide(s)}</li>`).join('')}</ol><p class="howto-example">${escapeGuide(h.example)}</p>${h.tool==='qwenweb'&&h.steps.some(s=>/Deploy/.test(s))?`<div class="howto-fix"><strong>If Deploy does not work:</strong><ol>${HT_DEPLOY_FIX.map(s=>`<li>${escapeGuide(s)}</li>`).join('')}</ol></div>`:''}</div>`;
 }
 
 document.addEventListener('click',e=>{

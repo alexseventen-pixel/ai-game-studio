@@ -58,7 +58,7 @@ function starterGalleryHTML(fieldKey,currentValue){
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   return `<div class="starter" data-starter-field="${esc(fieldKey)}"><p class="starter-label">No image yet? Pick a ready example below.</p><div class="starter-list">${items.map(i=>{
     const src=STARTER_DIR+i.file,url=starterURL(i);
-    return `<figure class="starter-item"><div class="starter-thumbwrap"><img class="starter-thumb" src="${esc(src)}" alt="${esc(i.title)}" loading="lazy" width="72" height="40"><img class="starter-big" src="${esc(src)}" alt="" loading="lazy" aria-hidden="true"></div><figcaption>${esc(i.title)}</figcaption><button type="button" class="starter-use" data-starter-use="${esc(i.id)}" data-field="${esc(fieldKey)}" data-url="${esc(url)}">Use</button></figure>`;
+    return `<figure class="starter-item"><div class="starter-thumbwrap"><img class="starter-thumb" src="${esc(src)}" alt="${esc(i.title)}" loading="lazy" width="72" height="40"><img class="starter-big" src="${esc(src)}" alt="" loading="lazy" aria-hidden="true"></div><figcaption>${esc(i.title)}</figcaption><button type="button" class="starter-use" data-starter-use="${esc(i.id)}" data-field="${esc(fieldKey)}" data-url="${esc(url)}">Use</button><a class="starter-download" href="${esc(src)}" download="${esc(i.file)}">Download</a></figure>`;
   }).join('')}</div></div>`;
 }
 function pageExampleURL(item){return STARTER_SITE_URL+PAGE_EXAMPLE_DIR+item.file}
@@ -76,6 +76,19 @@ function publishedLinkHintHTML(fieldKey,currentValue){
   if(!PUBLISHED_PAGE_KEYS.has(fieldKey))return '';
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   return `<p class="publish-hint">${esc(PUBLISHED_LINK_HINT)}</p>`+pageExampleGalleryHTML(fieldKey,currentValue);
+}
+function starterDownloadHTML(fieldKeys){
+  const items=[];const seen=new Set();
+  for(const k of fieldKeys||[]){
+    const slot=STARTER_SLOTS[k];if(!slot)continue;
+    STARTER_IMAGES.filter(i=>slot.roles.includes(i.role)).forEach(i=>{if(!seen.has(i.id)){seen.add(i.id);items.push(i)}});
+  }
+  if(!items.length)return '';
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return `<div class="starter"><p class="starter-label">Need a picture for Vidu? Download a ready example below (or right-click the picture and choose Save image).</p><div class="starter-list">${items.map(i=>{
+    const src=STARTER_DIR+i.file;
+    return `<figure class="starter-item"><div class="starter-thumbwrap"><img class="starter-thumb" src="${esc(src)}" alt="${esc(i.title)}" loading="lazy" width="72" height="40"><img class="starter-big" src="${esc(src)}" alt="" loading="lazy" aria-hidden="true"></div><figcaption>${esc(i.title)}</figcaption><a class="starter-download" href="${esc(src)}" download="${esc(i.file)}">Download</a></figure>`;
+  }).join('')}</div></div>`;
 }
 function refreshStarters(root,getValue){
   if(!root)return;

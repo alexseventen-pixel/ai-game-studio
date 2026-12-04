@@ -84,3 +84,5 @@ input::placeholder,textarea::placeholder{color:#9aa392;font-style:italic;opacity
 .example-row{margin:0}
 .use-example{padding:6px 10px;font-size:11px;font-weight:650;color:#445533;background:#f4f7ee;border-color:#d5dec3}
 .use-example:hover{background:#e8efd8}
+.starter-download{display:block;margin-top:4px;text-align:center;font-size:11px;font-weight:650;color:#3b5c24;text-underline-offset:2px}
+.howto-lead{margin:8px 0 10px;font-size:13px;line-height:1.5;color:#243120}
