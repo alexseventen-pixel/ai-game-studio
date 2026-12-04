@@ -169,8 +169,9 @@ function input(field){
   }else if(kind==='textarea'){
     control=`<textarea ${attr} rows="${k==='releaseText'?10:4}" maxlength="12000" ${k==='releaseText'?'data-placeholder="1"':''}>${escapeHTML(val||'')}</textarea>`;
   }else control=`<input ${attr} type="${kind==='url'?'url':'text'}" value="${escapeHTML(val||'')}" maxlength="2000" autocomplete="off">`;
-  const starters=(lesson===3&&kind==='url'&&typeof starterGalleryHTML==='function')?starterGalleryHTML(k,val):'';
-  return `<div class="field ${['textarea','url'].includes(kind)?'wide':''}"><label for="${k}">${title}</label>${control}${starters}</div>`;
+  const starters=(kind==='url'&&typeof starterGalleryHTML==='function')?starterGalleryHTML(k,val):'';
+  const pubHint=(kind==='url'&&typeof publishedLinkHintHTML==='function')?publishedLinkHintHTML(k):'';
+  return `<div class="field ${['textarea','url'].includes(kind)?'wide':''}"><label for="${k}">${title}</label>${control}${starters}${pubHint}</div>`;
 }
 const allFields=Object.values(courses).flatMap(c=>c.steps.flatMap(s=>[...(s.fields||[]),...(s.afterFields||[])]));
 const fieldMap=Object.fromEntries(allFields.map(f=>[f.key,f]));

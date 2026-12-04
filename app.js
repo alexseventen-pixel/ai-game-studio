@@ -34,7 +34,14 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const value=k=>IMAGE_KEYS.has(k)?cleanImageURL(data[k]):data[k]==='__custom'?String(data[k+'_custom']||'').trim():String(data[k]||'').trim();
 const labels={name:'Hero name',style:'Art style',color:'Main color',element:'Element',class:'Class',weapon:'Weapon or tool',ability:'Special ability',personality:'Personality',common:'Common image URL',epic:'Epic image URL',legendary:'Legendary image URL',description:'Ability description',slogan:'Studio slogan',strength:'Strength',health:'Health',speed:'Speed'};
-function field(k,type='text',wide=false){return `<label class="field ${wide?'wide':''}" for="${k}">${labels[k]}<input id="${k}" data-key="${k}" type="${type}" value="${esc(data[k])}" ${type==='url'?'inputmode="url"':''} maxlength="2000" autocomplete="off"></label>`}
+function field(k,type='text',wide=false){
+  const gallery=(type==='url'&&typeof starterGalleryHTML==='function')?starterGalleryHTML(k,data[k]):'';
+  const pub=(type==='url'&&typeof publishedLinkHintHTML==='function')?publishedLinkHintHTML(k):'';
+  if(type==='url'||gallery||pub){
+    return `<div class="field ${wide?'wide':''}"><label for="${k}">${labels[k]}</label><input id="${k}" data-key="${k}" type="url" inputmode="url" value="${esc(data[k]||'')}" maxlength="2000" autocomplete="off">${gallery}${pub}</div>`;
+  }
+  return `<label class="field ${wide?'wide':''}" for="${k}">${labels[k]}<input id="${k}" data-key="${k}" type="${type}" value="${esc(data[k])}" maxlength="2000" autocomplete="off"></label>`;
+}
 function menu(k){if(data[k]&&data[k]!=='__custom'&&!menus[k].some(o=>(Array.isArray(o)?o[1]:o.toLowerCase())===data[k])){data[k+'_custom']=data[k];data[k]='__custom'}return `<div class="field"><label for="${k}">${labels[k]}</label><select id="${k}" data-key="${k}"><option value="">Choose ${labels[k].toLowerCase()}</option>${menus[k].map(o=>{const [label,v]=Array.isArray(o)?o:[o,o.toLowerCase()];return `<option value="${esc(v)}" ${data[k]===v?'selected':''}>${esc(label)}</option>`}).join('')}<option value="__custom" ${data[k]==='__custom'?'selected':''}>Custom - write your own</option></select><input aria-label="Custom ${labels[k].toLowerCase()}" data-key="${k}_custom" class="custom" value="${esc(data[k+'_custom'])}" maxlength="1000" ${data[k]==='__custom'?'':'hidden'}></div>`}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({data,step}));$('saveState').textContent='Saved on this device'}catch{$('saveState').textContent='Storage unavailable - export your project'}}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3000)}
@@ -135,6 +142,7 @@ function singlePrompt(text,tool,how){
   return `<div class="prompt"><div class="prompthead"><span>YOUR READY-TO-USE PROMPT</span><button id="copy" class="copy">Copy prompt</button></div><div id="issues" class="missing" role="status"></div><textarea id="promptText" aria-label="Generated prompt" readonly spellcheck="false"></textarea>${how?howtoHTML(how):toolLaunch(tool)}</div>`
 }
 function updatePrompt(){
+  if(typeof refreshStarters==='function')refreshStarters($('content'),k=>data[k]);
   if(step===1){
     const miss=designMissing();
     ['promptText0','promptText1','promptText2'].forEach((id,i)=>{
@@ -176,6 +184,8 @@ $('steps').addEventListener('click',e=>{const b=e.target.closest('[data-step]');
 $('content').addEventListener('input',e=>{const k=e.target.dataset.key;if(!k)return;data[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(e.target.tagName==='SELECT'){const custom=e.target.parentElement.querySelector('.custom');if(custom)custom.hidden=e.target.value!=='__custom'}if($('out-'+k))$('out-'+k).textContent=e.target.value;save();updatePrompt()});
 $('content').addEventListener('change',e=>{if(IMAGE_KEYS.has(e.target.dataset.key)){const k=e.target.dataset.key;data[k]=cleanImageURL(data[k]);e.target.value=data[k];save();updatePrompt()}});
 $('content').addEventListener('click',async e=>{
+  const use=e.target.closest('[data-starter-use]');
+  if(use){const el=$(use.dataset.field);if(!el)return;el.value=use.dataset.url;el.dispatchEvent(new Event('input',{bubbles:true}));toast('Starter image added. You can copy your prompt now.');return}
   const btn=e.target.closest('[data-copy],#copy');
   if(!btn)return;
   if(btn.id==='copy'){updatePrompt();if(btn.disabled)return;await copyWithFeedback(btn,$('promptText'),toast);return}

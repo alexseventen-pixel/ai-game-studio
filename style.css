@@ -75,3 +75,5 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}button.copied{
 .starter-item figcaption{font-size:9px;color:#6a7263;line-height:1.25;min-height:22px}
 .starter-use{width:100%;padding:5px 6px;font-size:11px;background:#293722;color:#fff;border-color:#293722}
 .starter-use.is-used{background:#d6ee9b;color:#26331d;border-color:#9bb66a}
+
+.publish-hint{margin:8px 0 0;font-size:11px;line-height:1.5;color:#53633c}
