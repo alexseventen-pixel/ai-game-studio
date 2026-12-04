@@ -77,3 +77,6 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}button.copied{
 .starter-use.is-used{background:#d6ee9b;color:#26331d;border-color:#9bb66a}
 
 .publish-hint{margin:8px 0 0;font-size:11px;line-height:1.5;color:#53633c}
+.howto-fix{margin-top:8px;padding-top:8px;border-top:1px dashed #d3dcc0;color:#5d6b50}
+.howto-fix strong{color:#243120}
+.howto-fix ol{margin:4px 0 0}
