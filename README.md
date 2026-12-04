@@ -49,7 +49,7 @@ JavaScript syntax and automated regression checks passed: copying is not blocked
 
 ## Branch notes (v2-simplify)
 
-Guide screenshots live in `guides/` (hover or tap to enlarge). Image URL fields accept any paste (viewer link, direct link, or HTML embed) with silent cleanup and no under-field warnings. Qwen web prompts tell the model to extract messy ImgBB links and keep building if an image fails. Lesson 4 release copy fields are plain text. Lesson 3 Fix needs only one bug pair. Full step merging is planned for a later pass.
+Guide screenshots live in `guides/` (hover or tap to enlarge). Image URL fields accept any paste (viewer link, direct link, or HTML embed) with silent cleanup and no under-field warnings. Qwen web prompts tell the model to extract messy ImgBB links and keep building if an image fails. Lesson 4 release copy fields are plain text. Required textareas that show an example (the release text box) have a Use example text button, and the placeholder starts with Example: so it is not mistaken for filled text. Lesson 3 Fix needs only one bug pair. Full step merging is planned for a later pass.
 
 ## Branch notes (v2-simplify)
 

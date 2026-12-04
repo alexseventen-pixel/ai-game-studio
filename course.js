@@ -73,6 +73,8 @@ Features:
 2. A boss with two battle phases
 3. Play on your phone
 Call to action: PLAY NOW`;
+const TEXT_EXAMPLES={releaseText:RELEASE_PLACEHOLDER};
+const examplePlaceholder=t=>'Example:\n'+t;
 
 const courses={
 2:{name:'THE BOSS',title:'Meet your<br>greatest rival.',intro:'Create a boss, animate its transformation and build its story.',steps:[
@@ -167,7 +169,10 @@ function input(field){
   if(kind==='menu'){
     control=`<select ${attr}><option value="">Choose ${escapeHTML(label.toLowerCase())}</option>${(courseMenus[k]||[]).map(s=>`<option value="${escapeHTML(s)}" ${val===s?'selected':''}>${escapeHTML(s)}</option>`).join('')}<option value="__custom" ${val==='__custom'?'selected':''}>Custom - write your own</option></select><input aria-label="Custom ${escapeHTML(label.toLowerCase())}" data-key="${k}_custom" value="${escapeHTML(project.values[k+'_custom']||'')}" maxlength="2000" ${val==='__custom'?'':'hidden'}>`;
   }else if(kind==='textarea'){
-    control=`<textarea ${attr} rows="${k==='releaseText'?10:4}" maxlength="12000" ${k==='releaseText'?'data-placeholder="1"':''}>${escapeHTML(val||'')}</textarea>`;
+    const example=TEXT_EXAMPLES[k];
+    const ph=example?` placeholder="${escapeHTML(examplePlaceholder(example))}"`:'';
+    control=`<textarea ${attr} rows="${k==='releaseText'?10:4}" maxlength="12000"${ph}>${escapeHTML(val||'')}</textarea>`;
+    if(example)control+=`<p class="example-row"${String(val||'').trim()?' hidden':''}><button type="button" class="use-example" data-example-use="${k}">Use example text</button></p>`;
   }else control=`<input ${attr} type="${kind==='url'?'url':'text'}" value="${escapeHTML(val||'')}" maxlength="2000" autocomplete="off">`;
   const starters=(kind==='url'&&typeof starterGalleryHTML==='function')?starterGalleryHTML(k,val):'';
   const pubHint=(kind==='url'&&typeof publishedLinkHintHTML==='function')?publishedLinkHintHTML(k):'';
@@ -228,16 +233,16 @@ function render(){
   $('back').disabled=step===0;
   $('next').textContent=step===config.steps.length-1?'Export project ↓':'Continue →';
   update();
-  const rt=$('releaseText');
-  if(rt&&!rt.value){rt.placeholder=RELEASE_PLACEHOLDER}
   if(typeof window.mountWorkDrop==='function')window.mountWorkDrop({lesson,step,isLast:step===config.steps.length-1,root:$('content')});
 }
 function go(n){step=n;persist();render()}
 function download(){let heroProject={};try{heroProject=JSON.parse(localStorage.getItem('hero-lab-v1')||'{}')}catch{};const b=new Blob([JSON.stringify({version:2,data:heroProject.data||{},step:heroProject.step||0,course:project},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ai-game-studio-project.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);notify('Project exported - includes all four lessons')}
-$('content').addEventListener('input',e=>{if(e.target.dataset.check){project.checks[e.target.dataset.check]=e.target.checked;persist();return}const k=e.target.dataset.key;if(!k)return;project.values[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(e.target.tagName==='SELECT'&&e.target.nextElementSibling)e.target.nextElementSibling.hidden=e.target.value!=='__custom';persist();update()});
+$('content').addEventListener('input',e=>{if(e.target.dataset.check){project.checks[e.target.dataset.check]=e.target.checked;persist();return}const k=e.target.dataset.key;if(!k)return;project.values[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(e.target.tagName==='SELECT'&&e.target.nextElementSibling)e.target.nextElementSibling.hidden=e.target.value!=='__custom';const row=e.target.closest('.field')?.querySelector('.example-row');if(row)row.hidden=!!String(e.target.value||'').trim();persist();update()});
 $('content').addEventListener('click',async e=>{
   const use=e.target.closest('[data-starter-use]');
   if(use){const el=$(use.dataset.field);if(!el)return;el.value=use.dataset.url;el.dispatchEvent(new Event('input',{bubbles:true}));notify('Starter image added. You can copy your prompt now.');return}
+  const ex=e.target.closest('[data-example-use]');
+  if(ex){const k=ex.dataset.exampleUse;const el=$(k);const text=TEXT_EXAMPLES[k];if(!el||!text)return;el.value=text;el.dispatchEvent(new Event('input',{bubbles:true}));notify('Example text added. You can copy your prompt now.');return}
   const btn=e.target.closest('[data-copy],#copy,#copyExtra');
   if(!btn)return;
   if(btn.id==='copyExtra'){await copyWithFeedback(btn,$('extraPrompt'),notify);return}

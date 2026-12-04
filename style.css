@@ -80,3 +80,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}button.copied{
 .howto-fix{margin-top:8px;padding-top:8px;border-top:1px dashed #d3dcc0;color:#5d6b50}
 .howto-fix strong{color:#243120}
 .howto-fix ol{margin:4px 0 0}
+input::placeholder,textarea::placeholder{color:#9aa392;font-style:italic;opacity:1}
+.example-row{margin:0}
+.use-example{padding:6px 10px;font-size:11px;font-weight:650;color:#445533;background:#f4f7ee;border-color:#d5dec3}
+.use-example:hover{background:#e8efd8}
