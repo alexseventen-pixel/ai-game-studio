@@ -77,7 +77,7 @@ function publishedLinkHintHTML(fieldKey,currentValue){
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   return `<p class="publish-hint">${esc(PUBLISHED_LINK_HINT)}</p>`+pageExampleGalleryHTML(fieldKey,currentValue);
 }
-function starterDownloadHTML(fieldKeys){
+function starterDownloadHTML(fieldKeys,label){
   const items=[];const seen=new Set();
   for(const k of fieldKeys||[]){
     const slot=STARTER_SLOTS[k];if(!slot)continue;
@@ -85,7 +85,8 @@ function starterDownloadHTML(fieldKeys){
   }
   if(!items.length)return '';
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  return `<div class="starter"><p class="starter-label">Need a picture for Vidu? Download a ready example below (or right-click the picture and choose Save image).</p><div class="starter-list">${items.map(i=>{
+  const text=label||'Need a picture for Vidu? Download a ready example below (or right-click the picture and choose Save image).';
+  return `<div class="starter"><p class="starter-label">${esc(text)}</p><div class="starter-list">${items.map(i=>{
     const src=STARTER_DIR+i.file;
     return `<figure class="starter-item"><div class="starter-thumbwrap"><img class="starter-thumb" src="${esc(src)}" alt="${esc(i.title)}" loading="lazy" width="72" height="40"><img class="starter-big" src="${esc(src)}" alt="" loading="lazy" aria-hidden="true"></div><figcaption>${esc(i.title)}</figcaption><a class="starter-download" href="${esc(src)}" download="${esc(i.file)}">Download</a></figure>`;
   }).join('')}</div></div>`;

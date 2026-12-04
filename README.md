@@ -73,7 +73,7 @@ Teachers review files at teacher.html after a magic-link sign-in, or in the Supa
 ## Starter gallery, tool instructions and favicon
 
 - Image URL fields in Lessons 1-4 (hero rarities, boss forms, arenas, cover, logo) show compact starter pictures. Pictures live in `assets/starter/`. To add one, copy the file there (about 1024 px wide), add a line to `STARTER_IMAGES` in `starter-gallery.js`, and map the field in `STARTER_SLOTS`. Public page URL fields (game, hero card, boss intro, release page) get a short Qwen Deploy hint instead of a picture gallery.
-- Vidu steps (Lesson 2 transformation, Lesson 4 trailer) say clearly that Vidu needs a reference image file plus the prompt. Do not paste imgbb links into Vidu. Imgbb links are only for Qwen prompts. Starter pictures have a Download link.
+- Vidu steps (Lesson 2 transformation, Lesson 4 trailer) say clearly that Vidu needs a reference image file plus the prompt. Do not paste imgbb links into Vidu. Imgbb links are only for Qwen prompts. Starter pictures have a Download link. Lesson 4 Cover (Gemini) shows a download gallery of ready hero, boss and sample cover pictures next to the Use: Gemini block.
 - Every copyable prompt has a "Use: <tool>" block (tool button, numbered steps, one example). The text is in `HOWTO` and `TOOLS` in `shared.js`. A prompt picks its block with a `how` key in `course.js` or `app.js`.
 - Favicon: `favicon.svg` (the green Hero Lab mark), `favicon-32.png`, `favicon.ico`, `apple-touch-icon.png`. Every HTML page links them.
 - Public page URL fields (game, hero card, boss intro, release page) also show a compact ready-example picker. Thumbnails live in `assets/starter/pages/`. The Use button pastes a working public Qwen link. Labels are generic (Example game 1, and so on).
